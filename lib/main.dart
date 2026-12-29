@@ -1,10 +1,8 @@
-// phase 2
+// phase 3
 import 'package:flutter/material.dart';
-
 void main() {
   runApp(const MyStudyPlanner());
 }
-
 class MyStudyPlanner extends StatelessWidget {
   const MyStudyPlanner({super.key});
 
@@ -15,18 +13,19 @@ class MyStudyPlanner extends StatelessWidget {
       title: 'My Study Planner',
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color.fromARGB(255, 22, 13, 38),
+        scaffoldBackgroundColor: const Color(0xFF160D26),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 123, 44, 191),
+          seedColor: const Color(0xFF9D4EDD),
           brightness: Brightness.dark,
         ),
         appBarTheme: const AppBarTheme(
-          backgroundColor: Color.fromARGB(255, 36, 19, 56),
+          backgroundColor: Color(0xFF241338),
           foregroundColor: Colors.white,
           centerTitle: true,
         ),
-        floatingActionButtonTheme: const FloatingActionButtonThemeData(
-          backgroundColor: Color.fromARGB(255, 157, 78, 221),
+        floatingActionButtonTheme:
+            const FloatingActionButtonThemeData(
+          backgroundColor: Color(0xFF9D4EDD),
           foregroundColor: Colors.white,
         ),
       ),
@@ -39,26 +38,49 @@ class StudyPlannerScreen extends StatefulWidget {
   const StudyPlannerScreen({super.key});
 
   @override
-  State<StudyPlannerScreen> createState() => _StudyPlannerScreenState();
+  State<StudyPlannerScreen> createState() =>
+      _StudyPlannerScreenState();
 }
 
 class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
-  // LOGIC: Store study goals in a list of maps.
 
+  // LOGIC: Store study goals.
   List<Map<String, dynamic>> goals = [
     {'subject': 'Flutter', 'hours': 3, 'done': false},
     {'subject': 'English', 'hours': 2, 'done': false},
     {'subject': 'Database', 'hours': 4, 'done': true},
   ];
 
+  // LOGIC: Calculate total hours using fold().
+  int get totalHours {
+    return goals.fold<int>(
+      0,
+      (sum, goal) => sum + (goal['hours'] as int),
+    );
+  }
+
+  // LOGIC: Count completed goals using where().
+  int get completedGoals {
+    return goals.where((goal) => goal['done'] == true).length;
+  }
+
+  // LOGIC: Calculate remaining goals.
+  int get remainingGoals {
+    return goals.where((goal) => goal['done'] == false).length;
+  }
+
   // LOGIC: Add a sample goal.
   void addGoal() {
     setState(() {
-      goals.add({'subject': 'Programming', 'hours': 2, 'done': false});
+      goals.add({
+        'subject': 'Programming',
+        'hours': 2,
+        'done': false,
+      });
     });
   }
 
-  // LOGIC: Toggle goal completion.
+  // LOGIC: Toggle goal status.
   void toggleGoal(int index) {
     setState(() {
       goals[index]['done'] = !goals[index]['done'];
@@ -92,20 +114,47 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Color.fromARGB(255, 218, 168, 248),
+                color: Color(0xFFE0AAFF),
               ),
             ),
-
             const SizedBox(height: 8),
-
             const Text(
-              'Keep learning and achieve your goals',
-              style: TextStyle(
-                color: Color.fromARGB(153, 255, 255, 255),
-                fontSize: 14,
-              ),
+              'Keep learning and achieve your goals!',
+              style: TextStyle(color: Colors.white60),
             ),
             const SizedBox(height: 20),
+
+            // STATIC: Summary cards.
+            Row(
+              children: [
+                Expanded(
+                  child: SummaryCard(
+                    title: 'Total Hours',
+                    value: '$totalHours',
+                    icon: Icons.access_time,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SummaryCard(
+                    title: 'Completed',
+                    value: '$completedGoals',
+                    icon: Icons.check_circle_outline,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SummaryCard(
+                    title: 'Remaining',
+                    value: '$remainingGoals',
+                    icon: Icons.pending_actions,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
+            // CONNECTION: Display goals from the list.
             Expanded(
               child: goals.isEmpty
                   ? const Center(
@@ -113,8 +162,8 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                         'No study goals yet. Add your first goal!',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color.fromARGB(153, 249, 246, 246),
                           fontSize: 16,
+                          color: Colors.white60,
                         ),
                       ),
                     )
@@ -123,51 +172,43 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                       itemBuilder: (context, index) {
                         final goal = goals[index];
                         return Card(
-                          color: const Color.fromARGB(255, 45, 27, 66),
+                          color: const Color(0xFF2D1B42),
                           elevation: 3,
                           margin: const EdgeInsets.only(bottom: 12),
                           child: ListTile(
-                            // CONNECTION: Connect tile tap to toggle function.
                             onTap: () {
                               toggleGoal(index);
                             },
                             leading: Checkbox(
                               value: goal['done'],
-
-                              // CONNECTION: Connect checkbox to toggle function.
+                              activeColor: const Color(0xFF9D4EDD),
                               onChanged: (value) {
                                 toggleGoal(index);
                               },
-                              activeColor: const Color.fromARGB(
-                                255,
-                                157,
-                                78,
-                                221,
-                              ),
                             ),
+
                             title: Text(
                               goal['subject'],
                               style: TextStyle(
-                                fontSize: 17,
                                 fontWeight: FontWeight.bold,
                                 decoration: goal['done']
                                     ? TextDecoration.lineThrough
                                     : TextDecoration.none,
                                 color: goal['done']
-                                    ? const Color.fromARGB(97, 255, 255, 255)
-                                    : const Color.fromARGB(255, 249, 246, 246),
+                                    ? Colors.white38
+                                    : Colors.white,
                               ),
                             ),
                             subtitle: Text(
                               '${goal['hours']} study hours',
                               style: const TextStyle(
-                                color: Color.fromARGB(255, 199, 125, 255),
+                                color: Color(0xFFC77DFF),
                               ),
                             ),
                             trailing: IconButton(
                               icon: const Icon(
                                 Icons.delete_outline,
-                                color: Color.fromARGB(255, 255, 82, 82),
+                                color: Colors.redAccent,
                               ),
                               onPressed: () {
                                 deleteGoal(index);
@@ -189,5 +230,56 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
   }
 }
 
+// STATIC: Reusable summary card widget.
+class SummaryCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+  const SummaryCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
 
-
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: const Color(0xFF35204D),
+      elevation: 3,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          vertical: 14,
+          horizontal: 5,
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              color: const Color(0xFFE0AAFF),
+              size: 25,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 11,
+                color: Color(0xFFC77DFF),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
