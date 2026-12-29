@@ -1,4 +1,4 @@
-// phase 3
+// phase 4
 import 'package:flutter/material.dart';
 void main() {
   runApp(const MyStudyPlanner());
@@ -33,7 +33,6 @@ class MyStudyPlanner extends StatelessWidget {
     );
   }
 }
-
 class StudyPlannerScreen extends StatefulWidget {
   const StudyPlannerScreen({super.key});
 
@@ -41,7 +40,6 @@ class StudyPlannerScreen extends StatefulWidget {
   State<StudyPlannerScreen> createState() =>
       _StudyPlannerScreenState();
 }
-
 class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
 
   // LOGIC: Store study goals.
@@ -51,7 +49,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
     {'subject': 'Database', 'hours': 4, 'done': true},
   ];
 
-  // LOGIC: Calculate total hours using fold().
+  // LOGIC: Calculate total hours.
   int get totalHours {
     return goals.fold<int>(
       0,
@@ -59,25 +57,29 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
     );
   }
 
-  // LOGIC: Count completed goals using where().
+  // LOGIC: Count completed goals.
   int get completedGoals {
     return goals.where((goal) => goal['done'] == true).length;
   }
 
-  // LOGIC: Calculate remaining goals.
+  // LOGIC: Count remaining goals.
   int get remainingGoals {
     return goals.where((goal) => goal['done'] == false).length;
   }
 
-  // LOGIC: Add a sample goal.
-  void addGoal() {
-    setState(() {
-      goals.add({
-        'subject': 'Programming',
-        'hours': 2,
-        'done': false,
+  // LOGIC: Add goal using the second screen.
+  Future<void> addGoal() async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddGoalScreen(),
+      ),
+    );
+    if (result != null) {
+      setState(() {
+        goals.add(result);
       });
-    });
+    }
   }
 
   // LOGIC: Toggle goal status.
@@ -103,7 +105,6 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -123,7 +124,6 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
               style: TextStyle(color: Colors.white60),
             ),
             const SizedBox(height: 20),
-
             // STATIC: Summary cards.
             Row(
               children: [
@@ -173,7 +173,6 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                         final goal = goals[index];
                         return Card(
                           color: const Color(0xFF2D1B42),
-                          elevation: 3,
                           margin: const EdgeInsets.only(bottom: 12),
                           child: ListTile(
                             onTap: () {
@@ -186,7 +185,6 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
                                 toggleGoal(index);
                               },
                             ),
-
                             title: Text(
                               goal['subject'],
                               style: TextStyle(
@@ -230,7 +228,7 @@ class _StudyPlannerScreenState extends State<StudyPlannerScreen> {
   }
 }
 
-// STATIC: Reusable summary card widget.
+// STATIC: Reusable summary card.
 class SummaryCard extends StatelessWidget {
   final String title;
   final String value;
@@ -246,7 +244,6 @@ class SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       color: const Color(0xFF35204D),
-      elevation: 3,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           vertical: 14,
@@ -265,7 +262,6 @@ class SummaryCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
               ),
             ),
             const SizedBox(height: 4),
@@ -275,6 +271,145 @@ class SummaryCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 11,
                 color: Color(0xFFC77DFF),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// LOGIC: Second screen for adding a goal.
+class AddGoalScreen extends StatefulWidget {
+  const AddGoalScreen({super.key});
+
+  @override
+  State<AddGoalScreen> createState() => _AddGoalScreenState();
+}
+class _AddGoalScreenState extends State<AddGoalScreen> {
+
+  // LOGIC: Text controllers.
+
+  final TextEditingController subjectController =
+      TextEditingController();
+  final TextEditingController hoursController =
+      TextEditingController();
+
+  // LOGIC: Form validation and save.
+
+  void saveGoal() {
+    final subject = subjectController.text.trim();
+    final hours = int.tryParse(hoursController.text.trim());
+    if (subject.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a subject name'),
+        ),
+      );
+      return;
+    }
+    if (hours == null || hours <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Hours must be a number greater than 0'),
+        ),
+      );
+      return;
+    }
+    Navigator.pop(context, {
+      'subject': subject,
+      'hours': hours,
+      'done': false,
+    });
+  }
+
+  // LOGIC: Dispose controllers.
+
+  @override
+  void dispose() {
+    subjectController.dispose();
+    hoursController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add New Goal'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Create a Study Goal',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFFE0AAFF),
+              ),
+            ),
+            const SizedBox(height: 25),
+            const Text(
+              'Subject Name',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: subjectController,
+              decoration: InputDecoration(
+                hintText: 'Enter subject name',
+                prefixIcon: const Icon(Icons.book),
+                filled: true,
+                fillColor: const Color(0xFF2D1B42),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              'Study Hours',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: hoursController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                hintText: 'Enter study hours',
+                prefixIcon: const Icon(Icons.access_time),
+                filled: true,
+                fillColor: const Color(0xFF2D1B42),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+            const SizedBox(height: 30),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                onPressed: saveGoal,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF9D4EDD),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text(
+                  'Save Goal',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ),
           ],
